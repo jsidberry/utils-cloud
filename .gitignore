@@ -1,6 +1,7 @@
 # Local files / directories
 .DS_Store
 *.zip
+cost_reports/aws*
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -131,3 +132,4 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
