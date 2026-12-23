@@ -36,7 +36,14 @@ az identity create \
 UAMI_PRINCIPAL_ID="$(az identity show -g "${TFSTATE_RG}" -n "${TFSTATE_UAMI_NAME}" --query principalId -o tsv)"
 UAMI_CLIENT_ID="$(az identity show -g "${TFSTATE_RG}" -n "${TFSTATE_UAMI_NAME}" --query clientId -o tsv)"
 
-log "Creating storage account: ${TFSTATE_SA}"
+# --allow-blob-public-access takes the opposite of DISABLE_PUBLIC_BLOB_ACCESS.
+if [[ "${DISABLE_PUBLIC_BLOB_ACCESS}" == "true" ]]; then
+  ALLOW_BLOB_PUBLIC_ACCESS=false
+else
+  ALLOW_BLOB_PUBLIC_ACCESS=true
+fi
+
+log "Creating storage account: ${TFSTATE_SA} (public blob access allowed: ${ALLOW_BLOB_PUBLIC_ACCESS})"
 # Standard, HTTPS-only, TLS1_2. LRS is the minimal default; adjust to ZRS/GRS per your durability needs.
 az storage account create \
   --name "${TFSTATE_SA}" \
@@ -46,7 +53,7 @@ az storage account create \
   --kind StorageV2 \
   --https-only true \
   --min-tls-version TLS1_2 \
-  --allow-blob-public-access "${DISABLE_PUBLIC_BLOB_ACCESS}" \
+  --allow-blob-public-access "${ALLOW_BLOB_PUBLIC_ACCESS}" \
   1>/dev/null
 
 if [[ "${DISABLE_SHARED_KEY_ACCESS}" == "true" ]]; then
